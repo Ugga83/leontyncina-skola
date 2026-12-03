@@ -8,6 +8,20 @@ const native = window.AndroidTTS || null;
 
 // ---------- data: one lesson = one school worksheet. Add new ones at the top. ----------
 const R_LESSONS = [
+  {id:'j1', title:'Slabiky s J', sub:'úkol č. 12', emo:'🍎', c:'teal',
+   pics:[['JA','ja','🍎','jablko']],
+   days:[
+     {title:'Slabiky', date:'', dates:[], pic:'🍎', cols:[
+       ['ja','je','ji','jo','ju','já','jé','jů'],
+       ['Jí','Jo','Je','Já','Jů','Ji','Ja','Ju']]},
+     {title:'Slova', date:'', dates:[], pic:'📝', cols:[
+       ['jíme','mají','moje','jáma'],
+       ['pije','lije','jela','Jula'],
+       ['jelo','jeli','jásá','jí']]},
+     {title:'Věty', date:'', dates:[], pic:'💬', noGame:true, cols:[
+       ['Jula je malá.','Máma pije Limo.','Jíme maso.','Jula jí málo.'],
+       ['Pije se maso?','Pálí se jáma?','Pase se lípa?','Lepí se pusa?']]},
+   ]},
   {id:'t1', title:'Slabiky s T', sub:'úkol 23.–26. 11.', emo:'🌷', c:'coral',
    pics:[['TA','ta','🛍️','taška'],['TE','te','🌡️','teploměr'],['TO','to','🏭','továrna'],['TU','tu','🌷','tulipán']],
    days:[
@@ -68,7 +82,7 @@ const R_LESSONS = [
 // words that have a clear picture: used by the game "Přečti a ukaž obrázek" (only words of the lesson are asked)
 const WORD_PICS = {'máma':'👩','táta':'👨','maso':'🥩','pila':'🪚','pusa':'💋','lupa':'🔍','léto':'🏖️','mísa':'🥣',
   'lípa':'🌳','mapa':'🗺️','tele':'🐄','pata':'🦶','pípá':'🐤','topí':'🔥','mete':'🧹','lama':'🦙','pes':'🐕','osel':'🫏',
-  'sele':'🐷','sova':'🦉','auto':'🚗','ucho':'👂','pomelo':'🍊','meloun':'🍉'};
+  'sele':'🐷','jáma':'🕳️','jelo':'🍲','sova':'🦉','auto':'🚗','ucho':'👂','pomelo':'🍊','meloun':'🍉'};
 const picWords = l => [...new Set(l.days.flatMap(d=>d.cols.flat()).filter(w=>WORD_PICS[w.toLowerCase()]))]
   .filter((w,i,a)=>a.findIndex(v=>v.toLowerCase()===w.toLowerCase())===i);
 // the voice always gets lower case (upper case could be read as letters)
@@ -175,8 +189,8 @@ function renderDays(){
     const isToday = d.dates.includes(today), ok = done[curL.id+'_'+i];
     const col = isToday?'orange':'teal';
     return `<div class="dayrow"><button class="lesson ${isToday?'today':''}" style="--c:var(--${col});--d:var(--${col}-d)" data-day="${i}">
-      <span class="le">${ok?'✅':(d.pic||'📖')}</span><span class="lt"><b>${d.title}</b><small>${d.date}${isToday?' · dnes':''} · ${A.store.get('rprog_'+curL.id+'_'+i,null)?'pokračuj':'čti'}</small></span></button>
-      <button class="lesson game" style="--c:var(--violet);--d:var(--violet-d)" data-game="${i}" aria-label="Hra Najdi slabiku"><span class="le">🎮</span></button></div>`;
+      <span class="le">${ok?'✅':(d.pic||'📖')}</span><span class="lt"><b>${d.title}</b><small>${[d.date ? d.date+(isToday?' · dnes':'') : (isToday?'dnes':''), A.store.get('rprog_'+curL.id+'_'+i,null)?'pokračuj':'čti'].filter(Boolean).join(' · ')}</small></span></button>
+      ${d.noGame?'':`<button class="lesson game" style="--c:var(--violet);--d:var(--violet-d)" data-game="${i}" aria-label="Hra Najdi slabiku"><span class="le">🎮</span></button>`}</div>`;
   }).join('');
 }
 $('#rlPics').addEventListener('click',e=>{ const b=e.target.closest('.rpic'); if(!b) return; sfx.tap(); sayPic(curL.pics[+b.dataset.i]); });
@@ -275,8 +289,9 @@ function fitGrid(){
   const g = $('#rrGrid'), n = g.children.length; if (!n || !g.clientHeight) return;
   const W = g.clientWidth, H = g.clientHeight; let best = [0, 1];
   const len = Math.max(2, ...[...g.children].map(x=>x.textContent.length));   // whole words need wider cells
-  for (let c=2; c<=8; c++){
-    const r = Math.ceil(n/c), f = Math.min(H/r*.62, W/c*.72/len);
+  const long = len > 8;   // sentences: few columns, the text may wrap to two lines
+  for (let c=(long?1:2); c<=(long?2:8); c++){
+    const r = Math.ceil(n/c), f = long ? Math.min(H/r*.3, W/c*.8/len*1.7) : Math.min(H/r*.62, W/c*.72/len);
     if (f > best[0]) best = [f, c];
   }
   const c = best[1], r = Math.ceil(n/c);
@@ -310,7 +325,7 @@ function showCur(){
   $('#rrCount').textContent = `✅ ${RR.total-RR.queue.length} / ${RR.total}`;
   if (RR.lastShown !== c){ $('#rrHeard').textContent = ''; RR.lastShown = c; }
   $('#rrOk').classList.remove('hint');
-  const what = c.s.length > 2 ? 'slovo' : 'slabiku';
+  const what = /[.?!]$/.test(c.s) ? 'větu' : c.s.length > 2 ? 'slovo' : 'slabiku';
   $('#rrBubble').textContent = `Přečti ${what} nahlas.`;
 }
 function setMic(state){ const m=$('#rrMic'); m.className='mic '+(state||''); m.textContent = state==='busy'?'⏳':'🎤'; }
