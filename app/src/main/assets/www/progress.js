@@ -38,47 +38,50 @@ function weak(sec, n){
   return Object.keys(w).sort((a,b)=>w[b]-w[a]).slice(0, n || 99);
 }
 
-// ---------- daily challenge ----------
-const CH = [
-  {sec:'write', go:'write', t:'Obtáhni písmenka v Psaní', say:'Dnešní výzva: obtáhni písmenka v psaní. Dostaneš tři hvězdičky navíc!'},
-  {sec:'math',  go:'home',  t:'Zahraj si jedno kolo počítání', say:'Dnešní výzva: zahraj si jedno kolo počítání. Dostaneš tři hvězdičky navíc!'},
-  {sec:'read',  go:'read',  t:'Přečti slabiky ve Čtení', say:'Dnešní výzva: přečti slabiky ve čtení. Dostaneš tři hvězdičky navíc!'},
+// ---------- "Dnes": one button that leads through counting, reading and writing; all three = the daily bonus ----------
+const STEPS = [
+  {sec:'math',  ic:'🔢', t:'počítání', say:'Dnes nejdřív počítáme!',
+    go:()=>{ A.go('home'); $('#home [data-mode=mix]').click(); }},
+  {sec:'read',  ic:'📖', t:'čtení', say:'Teď si budeme číst. Vyber si den.',
+    go:()=>{ A.go('read'); const l = $('#read [data-rl]'); if (l) l.click(); }},
+  {sec:'write', ic:'✏️', t:'psaní', say:'A teď budeme psát. Vyber si, co budeš psát.', go:()=>A.go('write')},
 ];
 const CH_DONE = 'Haf haf! Splnila jsi dnešní výzvu! Tady máš tři hvězdičky navíc.';
-const dayIndex = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
-const challenge = () => CH[dayIndex() % CH.length];
+const stepDone = s => { const x = (stats().days[todayISO()] || {})[s.sec]; return !!(x && x[2]); };
 const chDone = () => store.get('chDone', '') === todayISO();
 
 function renderChallenge(){
-  let el = $('#challenge');
+  let el = $('#today');
   if (!el){
     const tiles = $('#hub .hubtiles'); if (!tiles) return;
-    tiles.insertAdjacentHTML('afterend', '<button class="challenge" id="challenge"></button>');
-    el = $('#challenge');
+    tiles.insertAdjacentHTML('beforebegin', '<button class="challenge today" id="today"></button>');
+    el = $('#today');
     el.addEventListener('click', ()=>{
-      sfx.tap(); const c = challenge();
-      if (chDone()) return speak(CH_DONE.split('!')[0] + '!');
-      A.go(c.go); speak(c.say);
+      sfx.tap(); const next = STEPS.find(s=>!stepDone(s));
+      if (!next) return speak(CH_DONE.split('!')[0] + '!');
+      next.go(); speak(next.say);
     });
   }
-  const c = challenge(), done = chDone();
+  const done = chDone();
   el.classList.toggle('done', done);
-  el.innerHTML = `<span class="ci">${done ? '✅' : '🎯'}</span><span class="ct"><small>Výzva dne</small><b>${SEC[c.sec][0]} ${c.t}</b></span>
+  el.innerHTML = `<span class="ci">${done ? '✅' : '☀️'}</span><span class="ct"><b>Dnes</b><small>${
+    STEPS.map(s=>`<i class="${stepDone(s) ? 'ok' : ''}">${stepDone(s) ? '✓' : s.ic} ${s.t}</i>`).join('')}</small></span>
     <span class="cb">${done ? 'splněno' : '+' + CH_BONUS + ' ⭐'}</span>`;
 }
 
-// called by finishRound: counts the round and pays the challenge bonus
+// called by finishRound: counts the round and pays the daily bonus
 function roundDone(backTo){
   const sec = BACK2SEC[backTo]; if (!sec) return '';
   const st = stats(), d = st.days[todayISO()] || (st.days[todayISO()] = {});
   const s = d[sec] || (d[sec] = [0, 0, 0]); s[2]++; store.set('stats', st);
-  if (challenge().sec !== sec || chDone()) return '';
+  renderChallenge();
+  if (chDone() || !STEPS.every(stepDone)) return '';
   store.set('chDone', todayISO());
   store.set('chCount', store.get('chCount', 0) + 1);
   store.set('wallet', store.get('wallet', 0) + CH_BONUS);
   speak(CH_DONE, {queue:true}); confetti(60);
   renderChallenge(); if (A.rewards) A.rewards.renderHub();
-  return `<div class="rewline">🎯 Výzva dne splněna: +${CH_BONUS} ⭐</div>`;
+  return `<div class="rewline">☀️ Dnešní výzva splněna: +${CH_BONUS} ⭐</div>`;
 }
 
 // ---------- parents' overview (hold the title on the main screen) ----------
@@ -193,6 +196,6 @@ setInterval(refreshDay, 60000);
 A.onLeave(id=>{ if (id === 'hub') setTimeout(()=>{ refreshDay(); renderChallenge(); }, 0); });
 
 A.progress = {track, weak, heard, roundDone, renderChallenge};
-A.phraseSources.push(()=>[...CH.map(c=>c.say), CH_DONE, CH_DONE.split('!')[0] + '!']);
+A.phraseSources.push(()=>[...STEPS.map(c=>c.say), CH_DONE, CH_DONE.split('!')[0] + '!']);
 renderChallenge();
 })();

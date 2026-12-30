@@ -138,7 +138,7 @@ function renderCard(){ const t = $('#hernaTxt'); if (t) t.textContent = `🐾 ${
 renderCard();
 A.onLeave(id=>{ if (id !== 'hgame' && id !== 'jvisit') RUN++; if (id === 'hub') setTimeout(renderCard, 0); });
 document.addEventListener('visibilitychange', renderCard);
-setInterval(()=>{ if (isOn('hub')) renderCard(); }, 2000);
+setInterval(()=>{ if (isOn('world')) renderCard(); }, 2000);
 
 function openHerna(){
   A.go('herna');

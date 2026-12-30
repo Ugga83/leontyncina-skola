@@ -9,8 +9,8 @@ hra Ze všeho a odměny. Provází ji samojed **Ayra** (čte se „Ajra“), mlu
   (repo `Ugga83/leontyncina-skola`, dřív `Ugga83/Matematika-`). Aplikace si aktualizaci najde sama při spuštění.
 - Veškerá práce je sloučená v `main` (k 26. 11. 2026, v1.0.67). Nová konverzace pracuje na větvi, kterou dostane – workflow běží z libovolné větve.
 - Nevytvářet pull requesty, pokud o to rodič nepožádá.
-- Klíče jsou jen v GitHub secrets (`SPEECH_API_KEY` = rozpoznávání řeči, vkládá se do aplikace; `GOOGLE_TTS_KEY` = namlouvání,
-  jen pro workflow). Nikdy nežádat o vložení klíče do chatu, nic nedávat do repa.
+- Klíče jsou jen v GitHub secrets (`GOOGLE_TTS_KEY` = namlouvání, jen pro workflow; `SPEECH_API_KEY` se od 30. 12. 2026 do aplikace
+  NEVKLÁDÁ – repozitář i APK jsou veřejné a mikrofon ve Čtení je vypnutý). Nikdy nežádat o vložení klíče do chatu, nic nedávat do repa.
 - Oslovení jen „Leontýnko“, ženský rod. Bez nuly v matematice. Psací písmo: obtahovací předlohy = tahy podle české školní normy
   (`write_strokes.js`, specifikaci dodal rodič); font Slabikář jen pro popisky.
 - Po každé změně: otestovat v Playwrightu (Chromium je předinstalovaný, `file://…/www/index.html`, zařízení Pixel 7),
@@ -83,3 +83,10 @@ nakreslená ručně v `HAND` (r ostrá špička, z jako psací dvojka, s kapka, 
 v1.0.66: psací d, ď, e, é, ě podle školní metodiky.
 v1.0.67: čtení 26. 11. (dvojice slabik „ma so“ – s mezerou, mimo Skládání); bouda: okno vždy (bez koupě jen obloha), polička s medailemi vlevo nahoře (zalamuje se), věci na zemi se nepřekrývají (`layoutFloor` → `PLACED`).
 Otevřené / k ověření s rodičem: zda je obtahování teď přísné akorát, adventní kalendář od 1. 12.
+Po v1.0.68 (slabiky s J), zatím nevydáno:
+- Úvod: „☀️ Dnes“ (počítání → čtení → psaní, všechny tři = +3 ⭐, nahradilo „Výzvu dne“; `progress.js`), 4 předměty a „Ayřin svět“
+  (`world.js`: bouda, cesta, tlapky, poklady, herna, advent).
+- Úkoly ze školy jsou v `lessons.js` (čistý JSON za `=`; při změně ZVYŠ `ver`). `lessons_update.js` si novější verzi i s nahrávkami
+  stáhne z větve `main` – úkol se tak dostane k Leontýnce bez nové verze, jakmile je v `main` (do `main` jen na pokyn rodiče).
+- Záloha postupu v Pro rodiče (`backup.js`, `AndroidTTS.share`).
+- Zkouška 3D Ayry: `tools/ayra3d.py` (Blender modul `bpy`). V aplikaci NENÍ – rodič musí nejdřív schválit vzhled.

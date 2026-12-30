@@ -33,8 +33,7 @@ jobs:
           echo "Verze 1.0.$N (vydání: $IS_RELEASE)"
 
       - name: Sestavit APK
-        env:
-          SPEECH_API_KEY: ${{ secrets.SPEECH_API_KEY }}
+        # Klíč k rozpoznávání řeči se do aplikace nevkládá: repozitář i APK jsou veřejné a mikrofon ve Čtení je vypnutý.
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon assembleRelease

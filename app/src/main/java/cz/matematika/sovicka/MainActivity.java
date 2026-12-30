@@ -192,6 +192,18 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
             if (r != TextToSpeech.SUCCESS) notifyDone(id);
         }
 
+        /** Backup of the progress: hand the text to e-mail, Drive, messages... */
+        @JavascriptInterface
+        public void share(final String text) {
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_SEND);
+                i.setType("text/plain");
+                i.putExtra(Intent.EXTRA_SUBJECT, "Ayra - záloha postupu");
+                i.putExtra(Intent.EXTRA_TEXT, text);
+                startActivity(Intent.createChooser(i, "Uložit zálohu"));
+            });
+        }
+
         @JavascriptInterface
         public void stop() {
             if (ttsStatus == 1) tts.stop();

@@ -362,6 +362,12 @@ function speak(text, opt){
     if (!opt.queue){ try{ if (native) native.stop(); else if ('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){} }
     return playVoice('voice/'+vkey(text)+'.mp3', !!opt.queue);
   }
+  // a sentence from a lesson downloaded later: its recording is on GitHub (only when online)
+  const R = window.REMOTE_VOICE;
+  if (S.sound && R && navigator.onLine && R.keys.has(vkey(text))){
+    if (!opt.queue) hush();
+    return playVoice(R.base+'voice/'+vkey(text)+'.mp3', !!opt.queue);
+  }
   return new Promise(resolve=>{
     let done=false; const fin=()=>{ if(!done){done=true;resolve();} };
     const est = 700 + text.length*75;
@@ -722,7 +728,7 @@ function renderHome(){
     : '<span>Máš celou sbírku! 🎉</span>';
 }
 function goHome(){ go('home'); }
-const PARENT = {endless:'hub', advent:'hub', treasure:'hub', write:'hub', wtrace:'write', parent:'hub', shop:'hub', journey:'hub', paws:'hub', read:'hub', rlesson:'read', rread:'rlesson', rfind:'rlesson', rpic:'rlesson', herna:'hub', hgame:'herna', wdict:'write', jvisit:'journey', home:'hub', logopedie:'parent', logo:'logopedie', game:'home', sound:'logo', lgame:'logo', warm:'logopedie'};
+const PARENT = {endless:'hub', advent:'world', treasure:'world', world:'hub', write:'hub', wtrace:'write', parent:'hub', shop:'world', journey:'world', paws:'world', read:'hub', rlesson:'read', rread:'rlesson', rfind:'rlesson', rpic:'rlesson', herna:'world', hgame:'herna', wdict:'write', jvisit:'journey', home:'hub', logopedie:'parent', logo:'logopedie', game:'home', sound:'logo', lgame:'logo', warm:'logopedie'};
 const leaveHooks = [];
 function go(id){
   counting++; hush(); leaveHooks.forEach(f=>{try{f(id)}catch(e){}});
@@ -823,6 +829,8 @@ if (native) setTimeout(()=>speak(GREETING), 600);
 <script src="ayra_wear.js"></script>
 <script src="ayra.js"></script>
 <script src="logo.js"></script>
+<script src="lessons.js"></script>
+<script src="lessons_update.js"></script>
 <script src="read.js"></script>
 <script src="rewards.js"></script>
 <script src="write_strokes.js"></script>
@@ -831,5 +839,7 @@ if (native) setTimeout(()=>speak(GREETING), 600);
 <script src="endless.js"></script>
 <script src="progress.js"></script>
 <script src="play.js"></script>
+<script src="world.js"></script>
+<script src="backup.js"></script>
 </body>
 </html>
